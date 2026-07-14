@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guilherme Lockermann - Game Dev Portfolio</title>
+    <style>
+        /* Paleta Cyberpunk Profissional */
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: rgba(26, 29, 46, 0.65);
+            --card-hover: rgba(35, 39, 61, 0.85);
+            --primary: #bc13fe; /* Roxo Neon */
+            --secondary: #00f0ff; /* Azul Ciano */
+            --text-color: #ffffff;
+            --text-muted: #a0a5c0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 0%, #161233 0%, var(--bg-color) 70%);
+        }
+
+        /* 1. Tela de Seleção de Idioma (Splash Screen) - Nova Recepção */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #07080c;
+            background-image: radial-gradient(circle at 50% 50%, #131124 0%, #07080c 80%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s;
+            padding: 20px;
+        }
+
+        .welcome-container {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            text-shadow: 0 0 20px rgba(188, 19, 254, 0.4);
+        }
+
+        .welcome-title span {
+            color: var(--primary);
+        }
+
+        .welcome-subtitle {
+            font-size: 1rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+
+        #splash-screen h2 {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            color: var(--secondary);
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+            text-align: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .lang-panel {
+            background: rgba(20, 22, 37, 0.6);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            max-width: 700px;
+            width: 100%;
+            animation: scaleUp 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .lang-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        @media (min-width: 600px) {
+            .lang-buttons {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(188, 19, 254, 0.4);
+            color: var(--text-color);
+            padding: 14px 10px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            text-align: center;
+        }
+
+        .lang-btn:hover {
+            border-color: var(--secondary);
+            background-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* Animações da recepção */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scaleUp {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Botão flutuante para trocar idioma depois */
+        .change-lang-nav {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .btn-small-lang {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-small-lang:hover {
+            background: var(--secondary);
+            color: #000;
+            box-shadow: 0 0 10px var(--secondary);
+        }
+
+        /* 2. Conteúdo Principal */
+        #portfolio-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+        }
+
+        header {
+            padding: 100px 20px 80px 20px;
+            text-align: center;
+            border-bottom: 2px solid rgba(188, 19, 254, 0.3);
+            position: relative;
+        }
+
+        .profile-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            line-height: 1.3;
+        }
+
+        @media (min-width: 768px) {
+            .profile-title {
+                font-size: 3.2rem;
+            }
+        }
+
+        .profile-title span {
+            color: var(--secondary);
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.8), 0 0 5px rgba(0, 240, 255, 0.4);
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 35px;
+            border-left: 5px solid var(--primary);
+            padding-left: 15px;
+            letter-spacing: 1px;
+        }
+
+        /* Grid Informativo */
+        .grid-info {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        @media (min-width: 768px) {
+            .grid-info {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 35px;
+            border-radius: 16px;
+            border: 1px solid rgba(188, 19, 254, 0.15);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary);
+            background: var(--card-hover);
+            box-shadow: 0 15px 35px rgba(0, 240, 255, 0.1);
+        }
+
+        .card h3 {
+            color: var(--secondary);
+            margin-bottom: 18px;
+            font-size: 1.4rem;
+            letter-spacing: 0.5px;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+
+        /* Grid de Projetos */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .project-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 240, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .project-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 15px 40px rgba(188, 19, 254, 0.2);
+            transform: translateY(-5px);
+        }
+
+        /* Container do Thumb com efeito Zoom */
+        .thumb-wrapper {
+            height: 210px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .project-thumb {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .project-card:hover .project-thumb {
+            transform: scale(1.08);
+        }
+
+        .project-tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(11, 12, 16, 0.9);
+            border: 1px solid var(--primary);
+            color: var(--text-color);
+            padding: 5px 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border-radius: 6px;
+            letter-spacing: 1px;
+            z-index: 2;
+        }
+
+        .project-tag.jam {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        .project-info {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .project-info h4 {
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .project-info p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .btn-link {
+            display: inline-block;
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-link:hover {
+            color: var(--primary);
+            padding-left: 5px;
+        }
+
+        /* Central Hub */
+        .profile-hub-box {
+            text-align: center;
+            margin: 60px 0 30px 0;
+        }
+
+        .btn-huge {
+            display: inline-block;
+            background: linear-gradient(135deg, #16192b, #23273d);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 1.25rem;
+            font-weight: bold;
+            padding: 20px 45px;
+            border-radius: 50px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 5px 25px rgba(188, 19, 254, 0.2);
+            transition: all 0.4s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-huge:hover {
+            transform: scale(1.03);
+            border-color: var(--secondary);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            margin-top: 80px;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+
+        footer a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        footer a:hover {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="welcome-container">
+            <h1 class="welcome-title">Welcome <span>Developer</span></h1>
+            <p class="welcome-subtitle">Guilherme Lockermann • Portfolio Hub</p>
+        </div>
+        
+        <div class="lang-panel">
+            <h2>Select your language / Selecione seu idioma</h2>
+            <div class="lang-buttons">
+                <button class="lang-btn" onclick="selectLanguage('en')">English</button>
+                <button class="lang-btn" onclick="selectLanguage('pt_BR')">Português (BR)</button>
+                <button class="lang-btn" onclick="selectLanguage('pt_PT')">Português (PT)</button>
+                <button class="lang-btn" onclick="selectLanguage('es')">Español</button>
+                <button class="lang-btn" onclick="selectLanguage('ja')">日本語</button>
+                <button class="lang-btn" onclick="selectLanguage('fr')">Français</button>
+                <button class="lang-btn" onclick="selectLanguage('de')">Deutsch</button>
+                <button class="lang-btn" onclick="selectLanguage('ko')">한국어</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="portfolio-content">
+        <div class="change-lang-nav">
+            <button class="btn-small-lang" onclick="showLanguages()" id="btn-lang-change">🌐 Language</button>
+        </div>
+
+        <header>
+            <h1 class="profile-title"><span>Guilherme Lockermann Oliveira da Silva</span></h1>
+            <p class="subtitle" id="txt-subtitle">Game Developer / Programmer</p>
+        </header>
+
+        <div class="container">
+            <div class="grid-info">
+                <div class="card">
+                    <h3 id="title-about">Sobre Mim</h3>
+                    <p id="txt-about">Tenho 13 anos e sou fascinado pelo universo do desenvolvimento de jogos e da computação. Comecei cedo no mundo da programação, transformando ideias em experiências interativas digitais.</p>
+                </div>
+                <div class="card">
+                    <h3 id="title-skills">Engine & Tecnologias</h3>
+                    <p id="txt-skills">Minha engine principal é o GameMaker, onde domino a linguagem GML. No entanto, possuo facilidade de aprendizado e estou pronto para me adaptar a novas linguagens, tecnologias e motores de jogo conforme a necessidade do projeto.</p>
+                </div>
+            </div>
+
+            <h2 class="section-title" id="title-projects">Meus Jogos</h2>
+            <div class="projects-grid">
+                <div class="card project-card">
+                    <div class="thumb-wrapper">
+                        <div class="project-thumb" style="background-image: url('tap_dash.png');"></div>
+                        <span class="project-tag" id="tag-p1">INDIE RELEASE</span>
+                    </div>
+                    <div class="project-info">
+                        <h4>Tap Dash</h4>
+                        <p id="p1-desc">Um projeto autoral independente focado em respostas rápidas de comando, mecânicas limpas e uma experiência de jogabilidade fluida.</p>
+                        <a href="https://guilhermelockermann.itch.io/tap-dash" target="_blank" class="btn-link" id="p1-link">Play on Itch.io →</a>
+                    </div>
+                </div>
+
+                <div class="card project-card">
+                    <div class="thumb-wrapper">
+                        <div class="project-thumb" style="background-image: url('fruit_deja_vu.png');"></div>
+                        <span class="project-tag jam">GAME JAM</span>
+                    </div>
+                    <div class="project-info">
+                        <h4>Fruit Deja-Vu</h4>
+                        <p id="p2-desc">Desenvolvido e entregue sob a pressão de uma Game Jam. Testando algoritmos criativos e dinâmicas divertidas com temática de frutas.</p>
+                        <a href="https://guilhermelockermann.itch.io/fruit-deja-vu" target="_blank" class="btn-link" id="p2-link">Play on Itch.io →</a>
+                    </div>
+                </div>
+
+                <div class="card project-card">
+                    <div class="thumb-wrapper">
+                        <div class="project-thumb" style="background-image: url('entre_mundos.jpeg');"></div>
+                        <span class="project-tag jam">GAME JAM</span>
+                    </div>
+                    <div class="project-info">
+                        <h4>ENTRE MUNDOS</h4>
+                        <p id="p3-desc">Criado inteiramente para uma maratona de desenvolvimento (Game Jam), explorando conceitos de dimensões alternadas e lógica de fases.</p>
+                        <a href="https://guilhermelockermann.itch.io/entre-mundos" target="_blank" class="btn-link" id="p3-link">Play on Itch.io →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-hub-box">
+                <a href="https://guilhermelockermann.itch.io/" target="_blank" class="btn-huge" id="btn-hub">
+                    🚀 Visitar Meu Perfil Completo no Itch.io
+                </a>
+            </div>
+
+            <div class="card" style="margin-top: 50px; border-color: var(--primary)">
+                <h3 id="title-future" style="color: var(--secondary)">Visão de Futuro</h3>
+                <p id="txt-future">Atualmente publicando de forma independente no Itch.io, meu objetivo é expandir os horizontes e trazer projetos ainda maiores para plataformas de grande porte, incluindo Steam, Google Play Store e consoles.</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2026 Guilherme Lockermann Oliveira da Silva. Hub Central: <a href="https://guilhermelockermann.itch.io/" target="_blank">guilhermelockermann.itch.io</a></p>
+        </footer>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                subtitle: "Game Developer / Programmer",
+                titleAbout: "About Me",
+                txtAbout: "I am 13 years old and fascinated by the universe of game development and computer science. I started early in the programming world, turning ideas into interactive digital experiences.",
+                titleSkills: "Engine & Technologies",
+                txtSkills: "My main engine is GameMaker, where I master GML. However, I have a fast learning curve and I am completely ready to adapt to new languages, technologies, and engines as needed.",
+                titleProjects: "My Games",
+                p1Desc: "An independent original project focused on fast response controls, clean mechanics, and a fluid gameplay experience.",
+                p2Desc: "Developed and delivered under the pressure of a Game Jam. Testing out creative algorithms and fun fruit-themed dynamics.",
+                p3Desc: "Created entirely for a development marathon (Game Jam), exploring concepts of alternate dimensions and level logic.",
+                titleFuture: "Future Vision",
+                txtFuture: "Currently publishing independently on Itch.io, my goal is to expand horizons and bring even bigger projects to major platforms, including Steam, Google Play Store, and consoles.",
+                playText: "Play on Itch.io →",
+                hubText: "🚀 Visit My Full Itch.io Profile",
+                tagIndie: "INDIE RELEASE",
+                navLang: "🌐 Language"
+            },
+            pt_BR: {
+                subtitle: "Desenvolvedor de Jogos / Programador",
+                titleAbout: "Sobre Mim",
+                txtAbout: "Tenho 13 anos e sou fascinado pelo universo do desenvolvimento de jogos e da computação. Comecei cedo no mundo da programação, transformando ideias em experiências interativas digitais.",
+                titleSkills: "Engine & Tecnologias",
+                txtSkills: "Minha engine principal é o GameMaker, onde domino a linguagem GML. No entanto, possuo facilidade de aprendizado e estou pronto para me adaptar a novas linguagens, tecnologias e motores de jogo conforme a necessidade do projeto.",
+                titleProjects: "Meus Jogos",
+                p1Desc: "Um projeto autoral independente focado em respostas rápidas de comando, mecânicas limpas e uma experiência de jogabilidade fluida.",
+                p2Desc: "Desenvolvido e entregue sob a pressão de uma Game Jam. Testando algoritmos criativos e dinâmicas divertidas com temática de frutas.",
+                p3Desc: "Criado inteiramente para uma maratona de desenvolvimento (Game Jam), explorando conceitos de dimensões alternadas e lógica de fases.",
+                titleFuture: "Visão de Futuro",
+                txtFuture: "Atualmente publicando de forma independente no Itch.io, meu objetivo é expandir os horizontes e trazer projetos ainda maiores para plataformas de grande porte, incluindo Steam, Google Play Store e consoles.",
+                playText: "Jogar no Itch.io →",
+                hubText: "🚀 Visitar Meu Perfil Completo no Itch.io",
+                tagIndie: "LANÇAMENTO INDIE",
+                navLang: "🌐 Idioma"
+            },
+            pt_PT: {
+                subtitle: "Desenvolvedor de Jogos / Programador",
+                titleAbout: "Sobre Mim",
+                txtAbout: "Tenho 13 anos e sou fascinado pelo universo do desenvolvimento de jogos e da computação. Comecei cedo no mundo da programação, transformando ideias em experiências interativas digitais.",
+                titleSkills: "Engine & Tecnologias",
+                txtSkills: "A minha engine principal é o GameMaker, onde domino a linguagem GML. No entanto, possuo facilidade de aprendizagem e estou pronto para me adaptar a novas linguagens, tecnologias e motores de jogo conforme a necessidade do projeto.",
+                titleProjects: "Os Meus Jogos",
+                p1Desc: "Um projeto autoral independente focado em respostas rápidas de comando, mecânicas limpas e uma experiência de jogabilidade fluida.",
+                p2Desc: "Desenvolvido e entregue sob a pressão de uma Game Jam. Testando algoritmos criativos e dinâmicas divertidas com temática de frutas.",
+                p3Desc: "Criado inteiramente para uma maratona de desenvolvimento (Game Jam), explorando conceitos de dimensões alternadas e lógica de fases.",
+                titleFuture: "Visão de Futuro",
+                txtFuture: "Atualmente a publicar de forma independente no Itch.io, o meu objetivo é expandir os horizontes e trazer projetos ainda maiores para plataformas de grande porte, incluindo Steam, Google Play Store e consolas.",
+                playText: "Jogar no Itch.io →",
+                hubText: "🚀 Visitar O Meu Perfil Completo no Itch.io",
+                tagIndie: "LANÇAMENTO INDIE",
+                navLang: "🌐 Idioma"
+            },
+            es: {
+                subtitle: "Desarrollador de Videojuegos / Programador",
+                titleAbout: "Sobre Mí",
+                txtAbout: "Tengo 13 años y me fascina el universo del desarrollo de videojuegos y la informática. Empecé temprano en el mundo de la programación, transformando ideas en experiencias digitales interactivas.",
+                titleSkills: "Engine y Tecnologías",
+                txtSkills: "Mi motor principal es GameMaker, donde domino el lenguaje GML. Sin embargo, tengo una gran facilidad de aprendizaje y estoy listo para adaptarme a nuevos lenguajes y tecnologías según el proyecto.",
+                titleProjects: "Mis Juegos",
+                p1Desc: "Un proyecto original independiente centrado en controles de respuesta rápida, mecánicas limpias y una experiencia de juego fluida.",
+                p2Desc: "Desarrollado y entregado bajo la presión de una Game Jam. Probando algoritmos creativos y dinámicas divertidas con temática de frutas.",
+                p3Desc: "Creado completamente para un maratón de desarrollo (Game Jam), explorando conceptos de dimensiones alternas y lógica de niveles.",
+                titleFuture: "Visión de Futuro",
+                txtFuture: "Actualmente publicando de forma independiente en Itch.io, mi objetivo es expandir horizontes y llevar proyectos aún mayores a grandes plataformas como Steam, Google Play Store y consolas.",
+                playText: "Jugar en Itch.io →",
+                hubText: "🚀 Visitar Mi Perfil Completo en Itch.io",
+                tagIndie: "LANZAMIENTO INDIE",
+                navLang: "🌐 Idioma"
+            },
+            ja: {
+                subtitle: "ゲーム開発者 / プログラマー",
+                titleAbout: "自己紹介",
+                txtAbout: "私は13歳で、ゲーム開発とコンピューターサイエンスの世界に魅了されています。早い時期からプログラミングを始め、アイデアをインタラクティブなデジタル体験に変えてきました。",
+                titleSkills: "エンジン & 技術",
+                txtSkills: "メインエンジンはGameMakerで、GML言語をマスターしています。しかし、習得が早く、プロジェクトの必要性に応じて新しい言語やテクノロジーに柔軟に対応する準備ができています。",
+                titleProjects: "制作したゲーム",
+                p1Desc: "高速なレスポンスコントロール、クリーンなメカニクス、流動的なゲームプレイ体験に焦点を当てた、独立したオリジナルプロジェクト。",
+                p2Desc: "ゲームジャムのプレッシャーの下で開発および提供されました。フルーツをテーマにしたクリエイティブなアルゴリズムと楽しいダイナミクスをテストしています。",
+                p3Desc: "開発マラソン（ゲームジャム）のために完全に作成され、交互の次元とレベルロジックの概念を探索します。",
+                titleFuture: "将来のビジョン",
+                txtFuture: "現在はItch.ioで独立して公開していますが、今後は視野を広げ、Steam、Google Playストア、コンソールなどの主要プラットフォームにさらに大きなプロジェクトを提供することを目指しています。",
+                playText: "Itch.ioでプレイ →",
+                hubText: "🚀 Itch.ioのフルプロフィールにアクセスする",
+                tagIndie: "インディーリリース",
+                navLang: "🌐 言語"
+            },
+            fr: {
+                subtitle: "Développeur de Jeux / Programmeur",
+                titleAbout: "À Propos de Moi",
+                txtAbout: "J'ai 13 ans et je suis fasciné par l'univers du développement de jeux et de l'informatique. J'ai commencé tôt la programmation, transformant des idées en expériences numériques interactives.",
+                titleSkills: "Moteur & Technologies",
+                txtSkills: "Mon moteur principal ést GameMaker, où je maîtrise le langage GML. Cependant, j'apprends rapidement et je suis prêt à m'adapter à de nouveaux langages et technologies selon les besoins.",
+                titleProjects: "Mes Jeux",
+                p1Desc: "Un projet original indépendant axé sur des commandes à réponse rapide, des mécaniques épurées et une expérience de jeu fluide.",
+                p2Desc: "Développé et livré sous la pression d'une Game Jam. Test de scripts créatifs et de dynamiques amusantes sur le thème des fruits.",
+                p3Desc: "Créé entièrement pour un marathon de développement (Game Jam), explorant les concepts de dimensions alternatives et de logique de niveau.",
+                titleFuture: "Vision d'Avenir",
+                txtFuture: "Actuellement publié de manière indépendante sur Itch.io, mon objectif est d'élargir mes horizons et d'apporter des projets encore plus ambitieux sur des plateformes majeures, notamment Steam, Google Play Store et consoles.",
+                playText: "Jouer sur Itch.io →",
+                hubText: "🚀 Visiter Mon Profil Complet sur Itch.io",
+                tagIndie: "SORTIE INDIE",
+                navLang: "🌐 Langue"
+            },
+            de: {
+                subtitle: "Spieleentwickler / Programmierer",
+                titleAbout: "Über Mich",
+                txtAbout: "Ich bin 13 Jahre alt und fasziniert von der Welt der Spieleentwicklung und Informatik. Ich habe früh mit dem Programmieren angefangen und verwandle Ideen in interaktive digitale Erlebnisse.",
+                titleSkills: "Engine & Technologien",
+                txtSkills: "Meine Haupt-Engine ist GameMaker, wo ich die GML-Sprache beherrsche. Ich lerne jedoch schnell und bin bereit, mich bei Bedarf an neue Sprachen und Technologien anzupassen.",
+                titleProjects: "Meine Spiele",
+                p1Desc: "Ein unabhängiges Originalprojekt, das sich auf schnelle Reaktionssteuerung, saubere Mechaniken und ein flüssiges Spielerlebnis konzentriert.",
+                p2Desc: "Entwickelt und geliefert unter dem Druck eines Game Jams. Testen kreativer Algorithmen und lustiger Dynamiken rund um das Thema Früchte.",
+                p3Desc: "Komplett für einen Entwicklungsmarathon (Game Jam) erstellt, der Konzepte von alternativen Dimensionen und Level-Logik erforscht.",
+                titleFuture: "Zukunftsvision",
+                txtFuture: "Ich bevorzuge derzeit die unabhängige Veröffentlichung auf Itch.io. Mein Ziel ist es, größere Projekte auf großen Plattformen wie Steam, Google Play Store und Konsolen umzusetzen.",
+                playText: "Auf Itch.io spielen →",
+                hubText: "🚀 Besuchen Sie mein vollständiges Itch.io-Profil",
+                tagIndie: "INDIE-RELEASE",
+                navLang: "🌐 Sprache"
+            },
+            ko: {
+                subtitle: "게임 개발자 / 프로그래머",
+                titleAbout: "소개",
+                txtAbout: "저는 13살이며 게임 개발과 컴퓨터 과학의 세계에 매료되어 있습니다. 이른 나이에 프로그래밍을 시작하여 아이디어를 대화형 디지털 경험으로 바꿔왔습니다.",
+                titleSkills: "엔진 및 기술",
+                txtSkills: "저의 주력 엔진은 GameMaker이며 GML 언어를 마스터했습니다. 하지만 습득력이 빨라 프로젝트의 필요에 따라 새로운 언어와 기술에 적응할 준비가 되어 있습니다.",
+                titleProjects: "프로젝트 목록",
+                p1Desc: "빠른 반응 제어, 깔끔한 메커니즘, 부드러운 게임 플레이 경험에 중점을 둔 독립적인 독창적 프로젝트입니다.",
+                p2Desc: "게임잼의 압박 속에서 개발 및 출품되었습니다. 과일을 테마로 한 창의적인 알고리즘과 재미있는 역학을 테스트합니다.",
+                p3Desc: "개발 마라톤(게임잼)을 위해 전적으로 제작되었으며, 대체 차원 및 레벨 로직의 개념을 탐구합니다.",
+                titleFuture: "미래 비전",
+                txtFuture: "현재 Itch.io에서 독립적으로 게임을 출시하고 있지만, 앞으로 시야를 넓혀 Steam, Google Play 스토어 및 콘솔을 포함한 주요 플랫폼에 더 큰 프로젝트를 선보이는 것이 목표입니다.",
+                playText: "Itch.io에서 플레이 →",
+                hubText: "🚀 제 Itch.io 전체 프로필 방문하기",
+                tagIndie: "인디 출시",
+                navLang: "🌐 언어"
+            }
+        };
+
+        function selectLanguage(lang) {
+            const data = translations[lang];
+            
+            document.getElementById('txt-subtitle').innerText = data.subtitle;
+            document.getElementById('title-about').innerText = data.titleAbout;
+            document.getElementById('txt-about').innerText = data.txtAbout;
+            document.getElementById('title-skills').innerText = data.titleSkills;
+            document.getElementById('txt-skills').innerText = data.txtSkills;
+            document.getElementById('title-projects').innerText = data.titleProjects;
+            
+            document.getElementById('p1-desc').innerText = data.p1Desc;
+            document.getElementById('p2-desc').innerText = data.p2Desc;
+            document.getElementById('p3-desc').innerText = data.p3Desc;
+            
+            document.getElementById('p1-link').innerText = data.playText;
+            document.getElementById('p2-link').innerText = data.playText;
+            document.getElementById('p3-link').innerText = data.playText;
+            
+            document.getElementById('btn-hub').innerText = data.hubText;
+            document.getElementById('tag-p1').innerText = data.tagIndie;
+            document.getElementById('btn-lang-change').innerText = data.navLang;
+            
+            document.getElementById('title-future').innerText = data.titleFuture;
+            document.getElementById('txt-future').innerText = data.txtFuture;
+
+            const splash = document.getElementById('splash-screen');
+            splash.style.opacity = '0';
+            
+            setTimeout(() => {
+                splash.style.visibility = 'hidden';
+                const content = document.getElementById('portfolio-content');
+                content.style.display = 'block';
+                setTimeout(() => {
+                    content.style.opacity = '1';
+                }, 50);
+            }, 500);
+        }
+
+        function showLanguages() {
+            const splash = document.getElementById('splash-screen');
+            splash.style.visibility = 'visible';
+            splash.style.opacity = '1';
+        }
+    </script>
+</body>
+</html>
